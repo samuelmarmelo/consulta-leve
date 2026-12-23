@@ -102,7 +102,7 @@ const temPhp = spawnSync('php', ['-v'], { encoding: 'utf8' }).status === 0;
 
   // 9. Documentação.
   const doc = ler('docs/ATUALIZADOR.md');
-  for (const t of ['CONSULTA_LEVE_ATUALIZAR_AUTO', '#consulta-leve-assinado', 'githubusercontent.com', 'upgrader_source_selection', 'Update URI']) tem(doc, t, `ATUALIZADOR.md: ${t}`);
+  for (const t of ['CONSULTA_LEVE_ATUALIZAR_AUTO', 'consulta-leve-assinado:', 'githubusercontent.com', 'upgrader_source_selection', 'Update URI']) tem(doc, t, `ATUALIZADOR.md: ${t}`);
 
   console.log('atualizador: contrato verde');
 })().catch((e) => {
