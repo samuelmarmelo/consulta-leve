@@ -778,7 +778,8 @@ function consulta_leve_atualizador_pre_download( $reply, $package, $upgrader = n
 	// Download novo, de qualquer pacote: nenhuma conferência anterior vale para ele.
 	consulta_leve_atualizador_esperada( '' );
 
-	if ( false !== $reply || ! is_string( $package ) || 0 !== strpos( $package, CONSULTA_LEVE_ATUALIZADOR_MARCA ) ) {
+	// Sem os dois-pontos: a oferta guardada por versão antiga (`...zip#consulta-leve-assinado`) é recusada abaixo, nunca baixada pelo WordPress.
+	if ( false !== $reply || ! is_string( $package ) || false === strpos( $package, 'consulta-leve-assinado' ) ) {
 		return $reply;
 	}
 

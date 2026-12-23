@@ -416,10 +416,11 @@ t_publicar( '1.0.0', $zip );
 $igual = consulta_leve_atualizador_oferta( false, array(), 'consulta-leve/consulta-leve.php' );
 confere( 'pre_download: nunca a mesma versão ou menor', is_wp_error( consulta_leve_atualizador_pre_download( false, $igual['package'] ) ), true );
 
+confere( 'download recusado apaga a conferência anterior', consulta_leve_atualizador_esperada(), '' );
+confere( 'pre_download: oferta no formato antigo recusada', is_wp_error( consulta_leve_atualizador_pre_download( false, T_DL . 'v1.1.0/consulta-leve-v1.1.0.zip#consulta-leve-assinado' ) ), true );
 consulta_leve_atualizador_esperada( '1.1.0' );
 consulta_leve_atualizador_pre_download( false, 'https://x/y.zip' );
 confere( 'download de outro pacote apaga a conferência anterior', consulta_leve_atualizador_esperada(), '' );
-confere( 'download recusado apaga a conferência anterior', consulta_leve_atualizador_esperada(), '' );
 
 // Pasta extraída.
 t_publicar( '1.1.0', $zip );
