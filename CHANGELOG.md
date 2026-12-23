@@ -3,6 +3,20 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.2.1] - 2026-12-23
+
+### Segurança
+
+- Com o plugin desativado e uma atualização já oferecida, o WordPress podia
+  instalar o pacote sem conferir a assinatura. Agora ele não baixa nada.
+- Atualização automática: as 48 h contam também da data dos arquivos, e só valem
+  para a versão que o WordPress vai instalar.
+
+### Alterado
+
+- Arquivos do pacote idênticos aos do repositório, também quando a versão é
+  montada no Windows.
+
 ## [0.2.0] - 2026-11-25
 
 ### Adicionado
