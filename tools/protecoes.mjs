@@ -7,7 +7,7 @@
  *
  * Liga: alertas de dependência e correções automáticas do Dependabot;
  * varredura de segredos com bloqueio no push; relato privado de falhas;
- * regra da main (sem apagar, sem force-push); tags v* imutáveis. Varredura
+ * releases imutáveis; regra da main (sem apagar, sem force-push); tags v* imutáveis. Varredura
  * de segredos, relato privado e regras só existem em repositório público
  * (ou conta paga): o que o GitHub recusar aparece como "indisponível" e o
  * resto segue.
@@ -64,6 +64,7 @@ async function aplicar() {
   await passo('correções automáticas do Dependabot', () => api('PUT', `/repos/${REPO}/automated-security-fixes`));
   await passo('varredura de segredos e bloqueio no push', () => api('PATCH', `/repos/${REPO}`, { security_and_analysis: { secret_scanning: { status: 'enabled' }, secret_scanning_push_protection: { status: 'enabled' } } }));
   await passo('relato privado de falhas', () => api('PUT', `/repos/${REPO}/private-vulnerability-reporting`));
+  await passo('releases imutáveis', () => api('PUT', `/repos/${REPO}/immutable-releases`));
   await passo('main sem apagar e sem force-push', () => regra('main protegida', { name: 'main protegida', target: 'branch', enforcement: 'active', conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } }, rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }] }));
   await passo('tags v* imutáveis', () => regra('tags de versão imutáveis', { name: 'tags de versão imutáveis', target: 'tag', enforcement: 'active', conditions: { ref_name: { include: ['refs/tags/v*'], exclude: [] } }, rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }, { type: 'update' }] }));
 }
