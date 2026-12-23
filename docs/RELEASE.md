@@ -49,6 +49,12 @@ uma versão não serve para outra.
 - Troca de chave: publicar uma versão assinada pela chave antiga que já
   traga a nova em `chaves.php`; na versão seguinte, assinar com a nova e
   tirar a antiga da lista.
+- Chave noutro PC: gerar outra (`CONSULTA_LEVE_CHAVE_ASSINATURA` para um arquivo
+  novo, nunca sobrescrever nem apagar a antiga), pôr a pública ao lado da atual
+  em `chaves.php` e publicar assinando com a nova. Quem confere é a versão
+  instalada: sites que só confiam na anterior recusam e recebem o zip à mão uma
+  vez. Foi o caso da 0.2.1 (chave 2, 2026-12-23; a chave 1 segue no outro PC e
+  na lista). Liste a tag em `tests/e2e/troca-de-chave.txt`.
 - Chave vazada: apagar no GitHub qualquer versão que você não publicou
   (a atualização automática espera 48 h, então há tempo), depois tirar a
   chave da lista numa versão nova assinada com uma chave que continua

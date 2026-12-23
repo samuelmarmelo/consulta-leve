@@ -82,8 +82,15 @@ if [ -d /tmp/anterior ]; then
   antiga
   cp -r /tmp/anterior/consulta-leve/. "$plugin/"
   echo "versão anterior de verdade: $(versao)"
-  wp plugin update consulta-leve
-  confere 'a versão anterior publicada atualiza para a nova' "$(versao)" "$VERSAO"
+  if grep -qx "v$VERSAO" "$GITHUB_WORKSPACE/tests/e2e/troca-de-chave.txt"; then
+    # Troca de chave: a anterior não conhece a chave nova e precisa recusar.
+    anterior_versao=$(versao)
+    wp plugin update consulta-leve || true
+    confere 'troca de chave: a versão anterior recusa a nova e fica intacta' "$(versao)" "$anterior_versao"
+  else
+    wp plugin update consulta-leve
+    confere 'a versão anterior publicada atualiza para a nova' "$(versao)" "$VERSAO"
+  fi
 fi
 
 if grep 'plugins/consulta-leve' wp-content/debug.log 2>/dev/null; then echo 'FALHOU: erro do plugin no debug.log'; exit 1; fi
