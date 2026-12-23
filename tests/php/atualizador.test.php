@@ -159,18 +159,21 @@ function t_release( string $versao = '1.1.0', array $troca = array() ): array { 
 				'name'                 => $zip,
 				'size'                 => 4000,
 				'state'                => 'uploaded',
+				'created_at'           => '2026-11-16T11:59:00Z',
 				'browser_download_url' => T_DL . $tag . '/' . $zip,
 			),
 			array(
 				'name'                 => $zip . '.sha256',
 				'size'                 => 84,
 				'state'                => 'uploaded',
+				'created_at'           => '2026-11-16T11:59:00Z',
 				'browser_download_url' => T_DL . $tag . '/' . $zip . '.sha256',
 			),
 			array(
 				'name'                 => $zip . '.sig',
 				'size'                 => 129,
 				'state'                => 'uploaded',
+				'created_at'           => '2026-11-16T11:59:00Z',
 				'browser_download_url' => T_DL . $tag . '/' . $zip . '.sig',
 			),
 		),
@@ -189,6 +192,9 @@ function t_publicar( string $versao, string $zip, array $opcoes = array() ) { //
 	$json = t_release( $versao );
 	if ( isset( $opcoes['data'] ) ) {
 		$json['published_at'] = $opcoes['data'];
+		foreach ( $json['assets'] as $i => $x ) {
+			$json['assets'][ $i ]['created_at'] = isset( $opcoes['data_arquivos'] ) ? $opcoes['data_arquivos'] : $opcoes['data'];
+		}
 	}
 
 	$json['assets'][0]['size'] = isset( $opcoes['tamanho'] ) ? $opcoes['tamanho'] : strlen( $zip );
@@ -392,7 +398,7 @@ confere( 'espera: data inválida', consulta_leve_atualizador_regra_espera( 'onte
 
 t_publicar( '1.1.0', $zip );
 $oferta = consulta_leve_atualizador_oferta( false, array(), 'consulta-leve/consulta-leve.php' );
-confere( 'oferta: versão e pacote marcado', array( $oferta['version'], $oferta['package'] ), array( '1.1.0', T_DL . 'v1.1.0/consulta-leve-v1.1.0.zip#consulta-leve-assinado' ) );
+confere( 'oferta: versão e pacote marcado', array( $oferta['version'], $oferta['package'] ), array( '1.1.0', 'consulta-leve-assinado:' . T_DL . 'v1.1.0/consulta-leve-v1.1.0.zip' ) );
 confere( 'oferta: outro plugin intacto', consulta_leve_atualizador_oferta( 'x', array(), 'outro/outro.php' ), 'x' );
 
 confere( 'pre_download: pacote de outro plugin intacto', consulta_leve_atualizador_pre_download( false, 'https://x/y.zip' ), false );
@@ -411,6 +417,10 @@ $igual = consulta_leve_atualizador_oferta( false, array(), 'consulta-leve/consul
 confere( 'pre_download: nunca a mesma versão ou menor', is_wp_error( consulta_leve_atualizador_pre_download( false, $igual['package'] ) ), true );
 
 confere( 'download recusado apaga a conferência anterior', consulta_leve_atualizador_esperada(), '' );
+confere( 'pre_download: oferta no formato antigo recusada', is_wp_error( consulta_leve_atualizador_pre_download( false, T_DL . 'v1.1.0/consulta-leve-v1.1.0.zip#consulta-leve-assinado' ) ), true );
+consulta_leve_atualizador_esperada( '1.1.0' );
+consulta_leve_atualizador_pre_download( false, 'https://x/y.zip' );
+confere( 'download de outro pacote apaga a conferência anterior', consulta_leve_atualizador_esperada(), '' );
 
 // Pasta extraída.
 t_publicar( '1.1.0', $zip );
@@ -433,13 +443,17 @@ consulta_leve_atualizador_esperada( '1.1.0' );
 confere( 'seleção: outro plugin no pacote', is_wp_error( consulta_leve_atualizador_selecionar_pasta( $extraida . '/consulta-leve/', $extraida, null, array( 'plugin' => 'consulta-leve/consulta-leve.php' ) ) ), true );
 confere( 'seleção: pasta fora da extração', is_wp_error( consulta_leve_atualizador_preparar_pasta( '/outro/lugar/', $extraida, '1.1.0' ) ), true );
 
-$item = (object) array( 'plugin' => 'consulta-leve/consulta-leve.php' );
+$item = (object) array( 'plugin' => 'consulta-leve/consulta-leve.php', 'new_version' => '1.1.0' );
 t_publicar( '1.1.0', $zip, array( 'data' => '2026-01-01T00:00:00Z' ) );
 confere( 'automática: pergunta se é forçada (null) fica null', consulta_leve_atualizador_auto( null, $item ), null );
 confere( 'automática: desligada pelo site fica desligada', consulta_leve_atualizador_auto( false, $item ), false );
 confere( 'automática: ligada e versão antiga', consulta_leve_atualizador_auto( true, $item ), true );
 t_publicar( '1.1.0', $zip, array( 'data' => gmdate( 'Y-m-d\TH:i:s\Z' ) ) );
 confere( 'automática: versão publicada há menos de 48 h espera', consulta_leve_atualizador_auto( true, $item ), false );
+t_publicar( '1.1.0', $zip, array( 'data' => '2026-01-01T00:00:00Z', 'data_arquivos' => gmdate( 'Y-m-d\TH:i:s\Z' ) ) );
+confere( 'automática: arquivo trocado depois recomeça a espera', consulta_leve_atualizador_auto( true, $item ), false );
+t_publicar( '1.1.0', $zip, array( 'data' => '2026-01-01T00:00:00Z' ) );
+confere( 'automática: oferta de outra versão espera', consulta_leve_atualizador_auto( true, (object) array( 'plugin' => 'consulta-leve/consulta-leve.php', 'new_version' => '1.2.0' ) ), false );
 confere( 'automática: outro plugin intacto', consulta_leve_atualizador_auto( true, (object) array( 'plugin' => 'x/x.php' ) ), true );
 
 cl_teste_reset( array( 'pode' => array( 'update_plugins' => true ) ) );
